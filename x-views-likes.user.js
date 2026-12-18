@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X.com Restore Views and Add Likes Link
 // @namespace    https://github.com/MonkeeSage/x-views-likes
-// @version      2.0.0
+// @version      2.0.1
 // @description  Restores the native Views (/analytics) link on X.com posts and adds a "Likes" link to the right of it. Handles both feed and status-page metadata row alignment.
 // @author       MonkeeSage
 // @homepageURL  https://github.com/MonkeeSage/x-views-likes
@@ -33,11 +33,17 @@
     // on. Turning it off before X boots makes X render its own Views link.
     function disableViewsSwitch(state) {
         const switches = state?.featureSwitch;
-        for (const config of [switches?.user?.config, switches?.defaultConfig]) {
+        if (!switches) return;
+        for (const config of [switches.user?.config, switches.defaultConfig]) {
             if (!config) continue;
             config[VIEWS_SWITCH] = { ...config[VIEWS_SWITCH], value: false };
             viewsRestored = true;
         }
+        // X periodically refetches its switches while the page is open, which
+        // replaces user.config and undoes the change above. customOverrides is
+        // left alone by that refetch and takes precedence over user.config.
+        // Unlike the configs, it maps names to bare values.
+        switches.customOverrides = { ...switches.customOverrides, [VIEWS_SWITCH]: false };
     }
 
     // X reads its feature switches from window.__INITIAL_STATE__ at startup, so
@@ -270,7 +276,7 @@
             subtree: true
         });
 
-        console.log(`[X Views & Likes] v2.0.0 loaded. Views switch ${viewsRestored ? 'applied' : 'not found'}.`);
+        console.log(`[X Views & Likes] v2.0.1 loaded. Views switch ${viewsRestored ? 'applied' : 'not found'}.`);
     }
 
     // Must run at document-start, before X boots

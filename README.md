@@ -28,7 +28,7 @@ network requests of its own.
 The script logs a line to the browser console when it loads:
 
 ```text
-[X Views & Likes] v2.0.0 loaded. Views switch applied.
+[X Views & Likes] v2.0.1 loaded. Views switch applied.
 ```
 
 - **`Views switch not found`**: the script ran too late, or X changed how it

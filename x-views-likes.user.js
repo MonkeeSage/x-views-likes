@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X.com Restore Views + Add Likes Link
 // @namespace    https://github.com/MonkeeSage/x-views-likes
-// @version      4.4.0
+// @version      4.5.0
 // @description  Restores Views and adds a Likes link on the new X web client
 // @author       MonkeeSage
 // @match        https://x.com/*
@@ -366,7 +366,9 @@
     }
 
     function styleLink(a) {
-        a.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:0 6px;height:20px;border-radius:9999px;color:inherit;text-decoration:none;font-size:13px;font-weight:500;cursor:pointer;user-select:none;white-space:nowrap';
+        // X's own class for the muted bar buttons, so the color follows the theme.
+        a.className = 'text-secondary';
+        a.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:0 6px;height:20px;border-radius:9999px;text-decoration:none;font-size:13px;font-weight:500;cursor:pointer;user-select:none;white-space:nowrap';
         a.addEventListener('mouseenter', function () { a.style.background = 'rgba(29,155,240,0.12)'; });
         a.addEventListener('mouseleave', function () { a.style.background = ''; });
     }
@@ -386,6 +388,26 @@
         a.appendChild(label);
     }
 
+    // The direct child of the bar that holds the like button and its count.
+    function likeColumn(bar) {
+        var el = bar.querySelector('[data-engagement-action="like"], [data-testid="like"], [data-testid="unlike"]');
+        while (el && el.parentElement !== bar) el = el.parentElement;
+        return el;
+    }
+
+    function placeLink(bar, kind, a) {
+        var like = kind === 'views' ? likeColumn(bar) : null;
+        if (!like) {
+            bar.appendChild(a);
+            return;
+        }
+        // Give Views an equal-width column like the reply, repost and like buttons.
+        var column = document.createElement('span');
+        column.style.cssText = 'display:flex;align-items:center;flex:1 1 0%;min-width:max-content';
+        column.appendChild(a);
+        bar.insertBefore(column, like.nextSibling);
+    }
+
     function upsert(bar, kind, href, title, formatted) {
         var a = bar.querySelector('[data-x-views-likes="' + kind + '"]');
         if (!a) {
@@ -394,7 +416,7 @@
             a.target = '_blank';
             a.rel = 'noopener';
             styleLink(a);
-            bar.appendChild(a);
+            placeLink(bar, kind, a);
         }
         if (href && a.getAttribute('href') !== href) a.setAttribute('href', href);
         if (title && a.title !== title) a.title = title;

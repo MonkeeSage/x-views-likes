@@ -4,7 +4,7 @@ A userscript for [X.com](https://x.com) that:
 
 - **Restores the Views link** that X replaced with a Grok button on posts in
   the timeline, profiles and elsewhere.
-- **Adds a Likes link** next to Views that opens the post's `/likes` page.
+- **Adds a Likes link** at the end of the bar that opens the post's `/likes` page.
 
 ## Install
 
@@ -20,7 +20,7 @@ A userscript for [X.com](https://x.com) that:
 
 X uses a feature switch to show the Grok button in place of Views. The script
 turns that switch off before X starts, so X renders its own Views link. It then
-adds a Likes link beside each Views link as posts appear. The script makes no
+adds a Likes link to each post's action bar as posts appear. The script makes no
 network requests of its own.
 
 ## Troubleshooting
